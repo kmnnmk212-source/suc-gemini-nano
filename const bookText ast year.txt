@@ -1,0 +1,87 @@
+const bookText = `ast year, in giving the young ones a volume of English Fairy Tales, my diﬃculty was
+one of collection. This time, in oﬀering them specimens of the rich folk-fancy of the
+Celts of these islands, my trouble has rather been one of selection. Ireland began to
+collect her folk-tales almost as early as any country in Europe, and Croker has found
+a whole school of successors in Carleton, Griﬃn, Kennedy, Curtin, and Douglas Hyde.
+Scotland had the great name of Campbell, and has still eﬃcient followers in MacDougall,
+MacInnes, Carmichael, MacLeod, and Campbell of Tiree. Gallant little Wales has no name
+to rank alongside these; in this department the Cymru have shown less vigour than the
+Gaedhel. Perhaps the Eisteddfod, by oﬀering prizes for the collection of Welsh folk-tales,
+may remove this inferiority. Meanwhile Wales must be content to be somewhat scantily
+represented among the Fairy Tales of the Celts, while the extinct Cornish tongue has only
+contributed one tale.
+In making my selection I have chieﬂy tried to make the stories characteristic. It would have
+been easy, especially from Kennedy, to have made up a volume entirely ﬁlled with
+"Grimm's Goblins" á la Celtique. But one can have too much even of that very good thing,
+and I have therefore avoided as far as possible the more familiar "formulæ" of folk-tale
+literature. To do this I had to withdraw from the English-speaking Pale both in Scotland
+and Ireland, and I laid down the rule to include only tales that have been taken down from
+Celtic peasants ignorant of English.
+Having laid down the rule, I immediately proceeded to break it. The success of a fairy
+book, I am convinced, depends on the due admixture of the comic and the romantic:
+Grimm and Asbjörnsen knew the secret, and they alone. But the Celtic peasant who speaks
+Gaelic takes the pleasure of telling tales somewhat sadly: so far as he has been printed and
+translated, I found him, to my surprise, conspicuously lacking in humour. For the comic
+relief of this volume I have therefore had to turn mainly to the Irish peasant of the Pale;
+and what richer source could I draw from?
+For the more romantic tales I have depended on the Gaelic, and, as I know about as much
+of Gaelic as an Irish Nationalist M.P., I have had to depend on translators. But I have felt
+myself more at liberty than the translators themselves, who have generally been over-
+literal, in changing, excising, or modifying the original. I have even gone further. In order
+that the tales should be characteristically Celtic, I have paid more particular attention to
+tales that are to be found on both sides of the North Channel. In re-telling them I have had
+no scruple in interpolating now and then a Scotch incident into an Irish variant of the
+same story, or vice versâ. Where the translators appealed to English folk-lorists and
+scholars, I am trying to attract English children. They translated; I endeavoured to transfer.
+4/25/26, 02:04The Project Gutenberg eBook of Celtic Folk and Fairy Tales,..`;
+
+const session = await LanguageModel.create({
+  expectedOutputs: [{ type: "text", languages: ["en"] }]
+});
+
+function splitText(text, size = 1000) {
+  const chunks = [];
+  for (let i = 0; i < text.length; i += size) {
+    chunks.push(text.slice(i, i + size));
+  }
+  return chunks;
+}
+
+async function translate(text, targetLang) {
+  const chunks = splitText(text);
+  let result = "";
+
+  for (let i = 0; i < chunks.length; i++) {
+    console.log(`Chunk ${i + 1}/${chunks.length}`);
+
+    const prompt = `
+Translate to ${targetLang}.
+Keep formatting.
+Only return translation.
+
+${chunks[i]}
+`;
+
+    const res = await session.prompt(prompt);
+    result += res + "\n\n";
+  }
+
+  return result;
+}
+
+function downloadText(text, filename) {
+  const blob = new Blob([text], { type: "text/plain" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+}
+
+let translatedResult;
+
+(async () => {
+  translatedResult = await translate(bookText, "Arabic");
+  console.log(translatedResult);
+
+  downloadText(translatedResult, "book-arabic.txt");
+})();
